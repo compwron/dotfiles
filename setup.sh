@@ -1,29 +1,42 @@
-ln -s $(pwd)/.gitconfig ~/.gitconfig
-ln -s $(pwd)/.gitignore_global ~/.gitignore_global
-ln -s $(pwd)/.zshrc ~/.zshrc
+#!/bin/bash
+# Set up a new Mac from this repo. Safe to run more than once.
+set -euo pipefail
 
-xcode-select --install
+DOTFILES="$HOME/repositories/dotfiles"
+if [ "$(cd "$(dirname "$0")" && pwd -P)" != "$(cd "$DOTFILES" 2>/dev/null && pwd -P)" ]; then
+  echo "Clone this repo to $DOTFILES first: the configs refer to that path." >&2
+  exit 1
+fi
 
-#homebrew
-/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+# Homebrew (also installs the Xcode command line tools)
+if ! command -v brew >/dev/null && [ ! -x /opt/homebrew/bin/brew ]; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+if ! command -v brew >/dev/null; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+if ! grep -qs 'brew shellenv' "$HOME/.zprofile"; then
+  echo "eval \"\$($(command -v brew) shellenv)\"" >> "$HOME/.zprofile"
+fi
+brew bundle --file="$DOTFILES/Brewfile"
 
-#zsh
-sh -c "$(curl -fsSL https://raw.github.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
+# git: include the shared config, leaving ~/.gitconfig for machine-specific settings
+if ! git config --global --get-all include.path | grep -qxF '~/repositories/dotfiles/.gitconfig'; then
+  git config --global --add include.path '~/repositories/dotfiles/.gitconfig'
+fi
 
-#nvm
-curl -o- https://raw.githubusercontent.com/creationix/nvm/v0.33.4/install.sh | bash
+# zsh: source the shared config, leaving ~/.zshrc for machine-specific settings
+if ! grep -qsF 'repositories/dotfiles/.zshrc' "$HOME/.zshrc"; then
+  printf '\n# shared config from the dotfiles repo\nsource "$HOME/repositories/dotfiles/.zshrc"\n' >> "$HOME/.zshrc"
+fi
 
-#rvm
-\curl -sSL https://get.rvm.io | bash -s stable --ruby
+# Sublime Text settings (an existing file is left alone)
+SUBLIME="$HOME/Library/Application Support/Sublime Text/Packages/User"
+mkdir -p "$SUBLIME"
+if [ ! -e "$SUBLIME/Preferences.sublime-settings" ]; then
+  ln -s "$DOTFILES/Preferences.sublime-settings" "$SUBLIME/Preferences.sublime-settings"
+elif [ ! -L "$SUBLIME/Preferences.sublime-settings" ]; then
+  echo "Kept existing Sublime settings; remove them and rerun to link the repo's."
+fi
 
-brew bundle
-brew cask install 1password
-brew cask install caffiene
-brew cask install spectacle
-brew cask install dropbox
-brew cask install evernote
-brew cask install sublime-text
-#ln -s $(pwd)/Preferences.sublime-settings "/Users/$(whoami)/Library/Application Support/Sublime Text 3/Packages/User/Preferences.sublime-settings"
-brew cask install flux
-
-#Apps: caffiene, spectacle, dropbox, evernote, Sublime, 1Pass, CCMenu, Docker, Flux, Zoom, ScreenHero, Slack, Xcode, ....
+echo "Done. Open a new terminal to pick up the changes."

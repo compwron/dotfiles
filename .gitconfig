@@ -20,12 +20,11 @@
   logn = log --no-merges
   lol = log --oneline
   loln = log --oneline --no-merges
-  logng = log --no-merges | grep -A4
+  logng = "!f() { git log --no-merges | grep -A4 \"$@\"; }; f"
   pr = pull --rebase
   amend = commit --amend --no-edit
   b = branch
-  lg = log --graph --pretty=format:'%Cred%h%Creset - %C(bold red)%an%Creset -%Creset(bold yellow)%d%Creset %s %C(bold green)(%cr)%Creset' --abbrev-commit --date=relative -20
-  ci = commit
+  lg = log --graph --pretty=format:'%Cred%h%Creset - %C(bold red)%an%Creset -%C(bold yellow)%d%Creset %s %C(bold green)(%cr)%Creset' --abbrev-commit --date=relative -20
 
   # show difference between the HEAD and the index
   staged = diff --cached
@@ -38,12 +37,6 @@
 [push]
   default = current
 [help]
-	autocorrect = 1
+	autocorrect = prompt
 [core]
-	excludesfile = /Users/lgoldstein/.gitignore_global
-[difftool "sourcetree"]
-	cmd = opendiff \"$LOCAL\" \"$REMOTE\"
-	path =
-[mergetool "sourcetree"]
-	cmd = /Applications/SourceTree.app/Contents/Resources/opendiff-w.sh \"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\"
-	trustExitCode = true
+	excludesfile = ~/repositories/dotfiles/.gitignore_global
