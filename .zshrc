@@ -28,6 +28,7 @@ alias log="git log --pretty=format:'%Cgreen%ad%Creset %C(yellow)%h%Creset%C(yell
 alias glog="git log --oneline --decorate --color --graph"
 
 # other
+alias c="claude"
 alias s="open -a 'Sublime Text'"
 alias h="history 1 | grep " # plain `history` only lists recent entries in zsh
 alias profile="s ~/repositories/dotfiles/.zshrc"
